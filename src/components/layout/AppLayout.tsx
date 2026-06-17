@@ -1,16 +1,26 @@
 // src/components/layout/AppLayout.tsx
 
+import { useEffect } from "react";
 import { Outlet } from "react-router-dom";
-import { useAppSelector } from "@/hooks/redux";
+import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { selectTheme, selectSidebarOpen } from "@/store/slices/uiSlice";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import DeleteModal from "@/pages/expenses/DeleteModal";
 import { cn } from "@/utils";
+import { viewExpenses } from "@/store/slices/expenseSlice/expenses.slice";
+import { viewGroups, viewInvitations } from "@/store/slices/groupSlice/group.slice";
 
 export default function AppLayout() {
+  const dispatch = useAppDispatch();
   const theme = useAppSelector(selectTheme);
   const sidebarOpen = useAppSelector(selectSidebarOpen);
+
+  useEffect(() => {
+    dispatch(viewExpenses());
+    dispatch(viewGroups());
+    dispatch(viewInvitations());
+  }, [dispatch]);
 
   return (
     <div className={cn("min-h-screen bg-background text-text font-sans", theme)}>

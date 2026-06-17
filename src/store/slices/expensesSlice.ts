@@ -1,99 +1,90 @@
 // src/store/slices/expensesSlice.ts
-import { createSlice, PayloadAction, createSelector } from '@reduxjs/toolkit';
-import { Expense, ExpenseFilters, Category } from '../../types';
-import { sampleExpenses } from '../../data/sampleData';
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
-  format,
-  startOfDay,
-  startOfMonth,
+  deleteExpense as deleteExpenseThunk,
+  updateExpense as updateExpenseThunk,
+  viewExpenses as viewExpensesThunk,
+} from './expenseSlice/expenses.slice';
+import { Expense as ApiExpense } from '../../types/expense.type';
+import { Category, Expense, ExpenseFilters } from '../../types';
+import {
   endOfMonth,
+  format,
   isWithinInterval,
   parseISO,
+  startOfMonth,
 } from 'date-fns';
 import { RootState } from '../index';
 
-interface ExpensesState {
-  items: Expense[];
+interface ExpensesUiState {
   filters: ExpenseFilters;
-  loading: boolean;
-  error: string | null;
 }
 
-const STORAGE_KEY = 'expense_tracker_expenses';
-
-function loadFromStorage(): Expense[] {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
-  } catch {}
-  return sampleExpenses;
-}
-
-function saveToStorage(items: Expense[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  } catch {}
-}
-
-const initialState: ExpensesState = {
-  items: loadFromStorage(),
+const initialState: ExpensesUiState = {
   filters: {},
-  loading: false,
-  error: null,
+};
+
+const TYPE_TO_CATEGORY: Record<string, Category> = {
+  FOOD: 'Food & Dining',
+  TRANSPORTATION: 'Transportation',
+  SHOPPING: 'Shopping',
+  ENTERTAINMENT: 'Entertainment',
+  HEALTHCARE: 'Healthcare',
+  UTILITIES: 'Utilities',
+  HOUSING: 'Housing',
+  TRAVEL: 'Travel',
+  EDUCATION: 'Education',
+  OTHER: 'Other',
+};
+
+const normalizeDate = (value?: string) => {
+  if (!value) return format(new Date(), 'yyyy-MM-dd');
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value.slice(0, 10);
+  return format(parsed, 'yyyy-MM-dd');
+};
+
+const normalizeExpense = (expense: ApiExpense | any): Expense => {
+  const category = TYPE_TO_CATEGORY[expense.type] ?? 'Other';
+  const createdAt = expense.createdAt ?? expense.created_at ?? expense.bought_at ?? new Date().toISOString();
+  const updatedAt = expense.updatedAt ?? expense.updated_at ?? createdAt;
+
+  return {
+    id: expense.id,
+    title: expense.name ?? expense.title ?? 'Untitled expense',
+    amount: Number(expense.amount) || 0,
+    category,
+    date: normalizeDate(expense.bought_at ?? expense.date ?? createdAt),
+    notes: expense.group?.name ? `Group: ${expense.group.name}` : undefined,
+    createdAt,
+    updatedAt,
+  };
 };
 
 const expensesSlice = createSlice({
   name: 'expenses',
   initialState,
   reducers: {
-    addExpense(state, action: PayloadAction<Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>>) {
-      const now = new Date().toISOString();
-      const expense: Expense = {
-        ...action.payload,
-        id: crypto.randomUUID(),
-        createdAt: now,
-        updatedAt: now,
-      };
-      state.items.unshift(expense);
-      saveToStorage(state.items);
-    },
-    updateExpense(state, action: PayloadAction<Expense>) {
-      const idx = state.items.findIndex((e) => e.id === action.payload.id);
-      if (idx !== -1) {
-        state.items[idx] = { ...action.payload, updatedAt: new Date().toISOString() };
-        saveToStorage(state.items);
-      }
-    },
-    deleteExpense(state, action: PayloadAction<string>) {
-      state.items = state.items.filter((e) => e.id !== action.payload);
-      saveToStorage(state.items);
-    },
     setFilters(state, action: PayloadAction<ExpenseFilters>) {
       state.filters = action.payload;
     },
     clearFilters(state) {
       state.filters = {};
     },
-    resetToSampleData(state) {
-      state.items = sampleExpenses;
-      saveToStorage(state.items);
-    },
   },
 });
 
-export const {
-  addExpense,
-  updateExpense,
-  deleteExpense,
-  setFilters,
-  clearFilters,
-  resetToSampleData,
-} = expensesSlice.actions;
+export const { setFilters, clearFilters } = expensesSlice.actions;
+export const deleteExpense = deleteExpenseThunk;
+export const updateExpense = updateExpenseThunk;
+export const resetToSampleData = viewExpensesThunk;
 
-// ── Selectors ──────────────────────────────────────────────────────────────
-
-const selectAllExpenses = (state: RootState) => state.expenses.items;
+const selectApiExpenses = (state: RootState) => state.expense.expenses;
 const selectFilters = (state: RootState) => state.expenses.filters;
+
+export const selectAllExpenses = createSelector(selectApiExpenses, (items) =>
+  items.map(normalizeExpense)
+);
 
 export const selectFilteredExpenses = createSelector(
   selectAllExpenses,
@@ -129,7 +120,7 @@ export const selectMonthExpenses = createSelector(selectAllExpenses, (items) => 
   const end = endOfMonth(now);
   return items.filter((e) => {
     const d = parseISO(e.date);
-    return isWithinInterval(d, { start, end });
+    return !Number.isNaN(d.getTime()) && isWithinInterval(d, { start, end });
   });
 });
 

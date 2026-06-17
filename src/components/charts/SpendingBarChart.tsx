@@ -39,7 +39,7 @@ export default function SpendingBarChart({ data }: Props) {
           interval="preserveStartEnd"
         />
         <YAxis
-          tickFormatter={(v) => `$${v}`}
+          tickFormatter={(v) => `₹${v}`}
           tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#94a3b8' }}
           axisLine={false}
           tickLine={false}

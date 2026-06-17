@@ -43,7 +43,7 @@ export default function MonthlyLineChart({ data }: Props) {
           interval="preserveStartEnd"
         />
         <YAxis
-          tickFormatter={(v) => `$${v}`}
+          tickFormatter={(v) => `₹${v}`}
           tick={{ fontSize: 10, fill: '#94a3b8' }}
           axisLine={false}
           tickLine={false}

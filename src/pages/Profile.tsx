@@ -13,7 +13,7 @@ import { clearError, modifyUserProfile } from '@/store/slices/userSlices/user.sl
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface EditableField {
-  field: 'full_name' | 'phone' | 'email' | null;
+  field: 'full_name' | 'phone' | 'email' | 'bio' | null;
 }
 
 // ── Stat card ─────────────────────────────────────────────────────────────────
@@ -135,6 +135,7 @@ export default function Profile() {
     email: user?.email ?? '',
     phone: user?.phone ?? '',
     created_at: user?.created_at ?? '',
+    bio: '',
     // location: user?.location ?? '',
     // bio:      user?.bio      ?? '',
   });

@@ -58,7 +58,7 @@ export default function Budgets() {
               </select>
             </div>
             <div>
-              <label className="text-xs text-muted font-semibold uppercase tracking-wider block mb-1.5">Monthly Limit ($)</label>
+              <label className="text-xs text-muted font-semibold uppercase tracking-wider block mb-1.5">Monthly Limit (₹)</label>
               <input
                 type="number"
                 className="form-input"

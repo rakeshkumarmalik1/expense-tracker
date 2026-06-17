@@ -141,7 +141,7 @@ export default function Settings() {
 
       {/* About */}
       <div className="card">
-        <h3 className="font-bold text-text mb-3">About SpendWise</h3>
+        <h3 className="font-bold text-text mb-3">About ExpenseWallet</h3>
         <div className="space-y-2 text-sm text-muted">
           <div className="flex justify-between"><span>Version</span><span className="text-text font-medium">1.0.0</span></div>
           <div className="flex justify-between"><span>Stack</span><span className="text-text font-medium">React + Redux Toolkit + Tailwind</span></div>

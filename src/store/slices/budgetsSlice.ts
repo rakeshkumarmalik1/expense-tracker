@@ -1,7 +1,7 @@
 // src/store/slices/budgetsSlice.ts
 import { createSlice, PayloadAction, createSelector } from '@reduxjs/toolkit';
 import { Budget, Category } from '../../types';
-import { sampleBudgets } from '../../data/sampleData';
+import { sampleBudgets } from '@/data/sampleData';
 import { RootState } from '../index';
 import { selectCategoryTotals } from './expensesSlice';
 

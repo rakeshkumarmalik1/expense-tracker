@@ -161,7 +161,7 @@ function NotifPanel({ items, onMarkRead, onClearAll, onClose }: NotifPanelProps)
                   <p className="text-xs text-muted mt-0.5 leading-relaxed">{n.body}</p>
                 </div>
                 {!n.read && (
-                  <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5 ${dotClass}`} />
+                  <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5 {dotClass}`} />
                 )}
               </button>
             );
@@ -307,7 +307,7 @@ export default function Header() {
     return (
       <nav className="sticky top-0 z-20 bg-gray-800 text-white p-4 border-b border-border">
         <div className="flex justify-between items-center">
-          <h1 className="font-bold text-lg">SpendWise</h1>
+          <h1 className="font-bold text-lg">ExpenseWallet</h1>
           <a href="/login" className="hover:underline text-sm">Login</a>
         </div>
       </nav>
